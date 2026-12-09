@@ -13,7 +13,13 @@ import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
 import com.pedrogm.tdtflow.ui.tv.TvNavGraph
 import com.pedrogm.tdtflow.ui.util.keepScreenOnWhile
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.activity.addCallback
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -25,6 +31,7 @@ class TvActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
+        registerStopPlaybackOnBack()
         setContent {
             com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
                 com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
@@ -43,15 +50,23 @@ class TvActivity : AppCompatActivity() {
         }
     }
 
+    /** Atrás durante la reproducción para el canal en vez de salir (compatible con back predictivo). */
+    private fun registerStopPlaybackOnBack() {
+        val callback = onBackPressedDispatcher.addCallback(this, enabled = false) {
+            viewModel.onIntent(TdtIntent.StopPlayback)
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.map { it.isPlaying }.distinctUntilChanged().collect { callback.isEnabled = it }
+            }
+        }
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         val state = viewModel.uiState.value
         val hasChannel = state.currentChannel != null
 
         when (keyCode) {
-            KeyEvent.KEYCODE_BACK -> if (state.isPlaying) {
-                viewModel.onIntent(TdtIntent.StopPlayback)
-                return true
-            }
             KeyEvent.KEYCODE_DPAD_UP -> if (state.isPlaying) {
                 viewModel.onIntent(TdtIntent.PreviousChannel)
                 return true
