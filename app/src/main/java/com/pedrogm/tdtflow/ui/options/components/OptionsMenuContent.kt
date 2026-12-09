@@ -53,6 +53,8 @@ internal fun OptionsMenuContent(
             onToggle = onToggleBroken
         )
 
+        AdPrivacySection()
+
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
     }
 }

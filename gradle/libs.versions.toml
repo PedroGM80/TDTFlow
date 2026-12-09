@@ -38,6 +38,8 @@ coil = "2.7.0"
 
 # Google Play Services
 playServicesCastFramework = "22.3.1"
+playServicesAds = "25.5.0"
+ump = "3.2.0"
 
 # Lottie & Icons
 compottie = "2.3.2"
@@ -115,6 +117,8 @@ javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "j
 
 # Google Play Services
 play-services-cast-framework = { group = "com.google.android.gms", name = "play-services-cast-framework", version.ref = "playServicesCastFramework" }
+play-services-ads = { group = "com.google.android.gms", name = "play-services-ads", version.ref = "playServicesAds" }
+ump = { group = "com.google.android.ump", name = "user-messaging-platform", version.ref = "ump" }
 
 # Hilt
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }

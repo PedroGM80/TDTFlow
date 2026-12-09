@@ -40,6 +40,7 @@ import com.composables.icons.lucide.Settings
 import com.composables.icons.lucide.Tv
 import com.composables.icons.lucide.X
 import com.pedrogm.tdtflow.R
+import com.pedrogm.tdtflow.ads.BannerAd
 import com.pedrogm.tdtflow.ui.TdtIntent
 import com.pedrogm.tdtflow.ui.TdtUiState
 import com.pedrogm.tdtflow.ui.TdtViewModel
@@ -93,7 +94,8 @@ internal fun PortraitLayout(
                 onExit = onExit,
                 scrollBehavior = scrollBehavior
             )
-        }
+        },
+        bottomBar = { BannerAd() }
     ) { padding ->
         Column(
             modifier = Modifier
