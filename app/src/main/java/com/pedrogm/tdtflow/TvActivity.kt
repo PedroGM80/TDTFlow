@@ -26,17 +26,19 @@ class TvActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
         setContent {
-            com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
-                TvNavGraph(
-                    viewModel = viewModel,
-                    optionsViewModel = optionsViewModel,
-                    onExit = {
-                        // Clean exit: release the player and the MediaSession service
-                        // instead of killing the process.
-                        viewModel.onIntent(TdtIntent.StopPlayback)
-                        finishAndRemoveTask()
-                    }
-                )
+            com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
+                com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
+                    TvNavGraph(
+                        viewModel = viewModel,
+                        optionsViewModel = optionsViewModel,
+                        onExit = {
+                            // Clean exit: release the player and the MediaSession service
+                            // instead of killing the process.
+                            viewModel.onIntent(TdtIntent.StopPlayback)
+                            finishAndRemoveTask()
+                        }
+                    )
+                }
             }
         }
     }

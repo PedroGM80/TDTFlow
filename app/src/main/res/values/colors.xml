@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Marca TeckelSoft -->
+    <color name="teckelsoft_ink">#FF1F2430</color>
     <!-- Dark Palette -->
     <color name="primary_dark">#64B5F6</color>
     <color name="on_primary_dark">#0D2137</color>

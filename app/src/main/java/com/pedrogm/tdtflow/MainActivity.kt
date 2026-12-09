@@ -43,15 +43,17 @@ class MainActivity : AppCompatActivity() {
         }
         keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
         setContent {
-            com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
-                AppNavGraph(
-                    viewModel = viewModel,
-                    optionsViewModel = optionsViewModel,
-                    onExit = {
-                        viewModel.onIntent(com.pedrogm.tdtflow.ui.TdtIntent.StopPlayback)
-                        finishAndRemoveTask()
-                    }
-                )
+            com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
+                com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
+                    AppNavGraph(
+                        viewModel = viewModel,
+                        optionsViewModel = optionsViewModel,
+                        onExit = {
+                            viewModel.onIntent(com.pedrogm.tdtflow.ui.TdtIntent.StopPlayback)
+                            finishAndRemoveTask()
+                        }
+                    )
+                }
             }
         }
     }
