@@ -1,0 +1,51 @@
+# Temporal: compila el AAB firmado y lo deja en la rama tmp/aab-file
+# para subirlo a Play Console desde el navegador. Se borra después.
+name: AAB a rama temporal
+on:
+  push:
+    branches: [ tmp/aab-build ]
+permissions:
+  contents: write
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    env:
+      MOCK_GOOGLE_SERVICES: >-
+        {"project_info":{"project_number":"0","project_id":"tdtflow-mock",
+        "storage_bucket":"dummy.appspot.com"},"client":[{"client_info":
+        {"mobilesdk_app_id":"1:0:android:0","android_client_info":
+        {"package_name":"com.pedrogm.tdtflow"}},"api_key":[{"current_key":"dummy"}]}]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Google Services
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then echo "$GOOGLE_SERVICES_JSON" > app/google-services.json; else echo "$MOCK_GOOGLE_SERVICES" > app/google-services.json; fi
+      - name: Keystore
+        env:
+          ENCODED_STRING: ${{ secrets.RELEASE_KEYSTORE }}
+        run: echo "$ENCODED_STRING" | base64 --decode > app/release.jks
+      - name: Build AAB
+        env:
+          RELEASE_KEYSTORE_PATH: release.jks
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: bash gradlew bundleRelease
+      - name: Commit AAB to tmp/aab-file
+        run: |
+          mkdir /tmp/out && cp app/build/outputs/bundle/release/*.aab /tmp/out/TDTFlow-release.aab
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan tmp/aab-file
+          git rm -rfq .
+          cp /tmp/out/TDTFlow-release.aab .
+          git add TDTFlow-release.aab
+          git commit -qm "AAB temporal 1.4.0 (8)"
+          git push -f origin tmp/aab-file
