@@ -24,6 +24,14 @@ if (versionPropsFile.exists()) {
 val vCode = versionProps.getProperty("versionCode")?.toInt() ?: 1
 val vName = versionProps.getProperty("versionName") ?: "1.0.0"
 
+// ── AdMob ──
+// Los IDs de AdMob no son secretos (van dentro del APK). Debug usa siempre los
+// de prueba de Google para no generar clics inválidos en la cuenta.
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
+val admobTestBannerId = "ca-app-pub-3940256099942544/9214589741"
+val admobAppId = "ca-app-pub-5136674103545496~1826993967"
+val admobBannerId = "ca-app-pub-5136674103545496/7892487671"
+
 configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.pedrogm.tdtflow"
     compileSdk = androidCompileSdk.toInt()
@@ -34,6 +42,9 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
         targetSdk = androidTargetSdk.toInt()
         versionCode = vCode
         versionName = vName
+
+        manifestPlaceholders["admobAppId"] = admobTestAppId
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobTestBannerId\"")
     }
 
     signingConfigs {
@@ -48,6 +59,8 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("release")
+            manifestPlaceholders["admobAppId"] = admobAppId
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -127,6 +140,10 @@ dependencies {
     implementation(libs.media3.cast)
     implementation(libs.androidx.mediarouter)
     implementation(libs.play.services.cast.framework)
+
+    // Anuncios (solo banner discreto en móvil) + consentimiento RGPD
+    implementation(libs.play.services.ads)
+    implementation(libs.ump)
 
     // TV
     implementation(libs.tv.compose.material)
