@@ -14,7 +14,9 @@ import androidx.media3.common.util.UnstableApi
 import com.pedrogm.tdtflow.navigation.AppNavGraph
 import com.pedrogm.tdtflow.ui.TdtViewModel
 import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
+import com.pedrogm.tdtflow.ui.util.keepScreenOnWhile
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
 
 @AndroidEntryPoint
 @androidx.annotation.OptIn(UnstableApi::class)
@@ -39,6 +41,7 @@ class MainActivity : AppCompatActivity() {
                 .build()
             setPictureInPictureParams(pipParams)
         }
+        keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
         setContent {
             com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
                 AppNavGraph(
