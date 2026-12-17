@@ -55,6 +55,10 @@ internal fun OptionsMenuContent(
 
         AdPrivacySection()
 
+        HorizontalDivider(modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_medium)))
+
+        ShareSection()
+
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
     }
 }

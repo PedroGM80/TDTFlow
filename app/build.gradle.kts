@@ -140,6 +140,7 @@ dependencies {
     implementation(libs.media3.cast)
     implementation(libs.androidx.mediarouter)
     implementation(libs.play.services.cast.framework)
+    implementation(libs.play.review.ktx)
 
     // Anuncios (solo banner discreto en móvil) + consentimiento RGPD
     implementation(libs.play.services.ads)

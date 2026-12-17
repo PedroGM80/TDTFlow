@@ -14,6 +14,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -112,8 +113,12 @@ class TdtPlayer(
             return _exoPlayer!!
         }
 
+    @OptIn(UnstableApi::class)
     private fun createExoPlayer(): ExoPlayer {
-        return ExoPlayer.Builder(context)
+        // Low-end TV boxes (Amlogic SoCs in Xiaomi Mi Box) can fail to initialise the primary
+        // hardware decoder; let ExoPlayer fall back to the next available one instead of erroring.
+        val renderersFactory = DefaultRenderersFactory(context).setEnableDecoderFallback(true)
+        return ExoPlayer.Builder(context, renderersFactory)
             .setLoadControl(createLoadControl(currentBuffer))
             // Keeps the network radio active for HLS streams even if the screen is off.
             .setWakeMode(C.WAKE_MODE_NETWORK)
@@ -141,7 +146,9 @@ class TdtPlayer(
 
     @OptIn(UnstableApi::class)
     private val dataSourceFactory = DefaultHttpDataSource.Factory()
-        .setUserAgent("TDTFlow/1.1.0")
+        // Varios servidores (101TV, PTV...) rechazan User-Agents que no son de navegador;
+        // TDTChannels los marca como UAG/UAGB.
+        .setUserAgent(BROWSER_USER_AGENT)
         .setConnectTimeoutMs(TimeConstants.PLAYER_CONNECT_TIMEOUT_MS)
         .setReadTimeoutMs(TimeConstants.PLAYER_READ_TIMEOUT_MS)
         .setAllowCrossProtocolRedirects(true)
@@ -407,9 +414,15 @@ class TdtPlayer(
         streamUrl: String,
         channelName: String = "",
         channelLogo: String = "",
-        isRadio: Boolean = false
+        isRadio: Boolean = false,
+        referer: String = ""
     ) {
         Log.d(TAG, "play: $streamUrl (isRadio=$isRadio, cast=$isCastActive)")
+
+        // Solo se reproduce un canal a la vez, así que las cabeceras del factory son las del canal actual.
+        dataSourceFactory.setDefaultRequestProperties(
+            if (referer.isEmpty()) emptyMap() else mapOf(REFERER_HEADER to referer)
+        )
 
         cancelBufferingTimeout()
         _playerError.value = null
@@ -458,7 +471,6 @@ class TdtPlayer(
     }
 
     fun getCurrentStreamUrl(): String? = currentStreamUrl
-    fun getCurrentMediaItem(): MediaItem? = currentMediaItem
 
     fun pause() {
         activePlayer().pause()
@@ -501,6 +513,10 @@ class TdtPlayer(
 
     companion object {
         private const val TAG = "TdtPlayer"
+        private const val REFERER_HEADER = "Referer"
+        private const val BROWSER_USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                "Chrome/130.0.0.0 Mobile Safari/537.36"
 
         fun mimeTypeFor(url: String): String = when {
             url.contains("m3u8", ignoreCase = true) -> "application/x-mpegurl"
