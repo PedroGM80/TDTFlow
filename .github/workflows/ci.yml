@@ -197,6 +197,17 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      - name: Descargar imagen del emulador (con reintentos)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          IMG="$ANDROID_HOME/system-images/android-34/google_apis/x86_64"
+          for i in 1 2 3; do
+            yes | "$SDKM" --install "system-images;android-34;google_apis;x86_64" > /dev/null || true
+            [ -f "$IMG/system.img" ] && echo "Imagen lista" && exit 0
+            echo "Descarga incompleta, reintento $i"; rm -rf "$IMG"; sleep 15
+          done
+          echo "::error::No se pudo descargar la imagen del emulador"; exit 1
+
       - name: Instalar y arrancar en emulador
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
