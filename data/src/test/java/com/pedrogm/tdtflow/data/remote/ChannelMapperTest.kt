@@ -19,14 +19,16 @@ class ChannelMapperTest {
         name: String = "Test Channel",
         logo: String = "https://logo.png",
         epgId: String? = "test.epg",
-        options: List<TdtOption> = listOf(option("m3u8", "https://stream.m3u8"))
+        options: List<TdtOption> = listOf(option("m3u8", "https://stream.m3u8")),
+        web: String? = null,
+        extraInfo: List<String>? = null
     ) = TdtChannel(
         name = name,
-        web = null,
+        web = web,
         logo = logo,
         epgId = epgId,
         options = options,
-        extraInfo = null
+        extraInfo = extraInfo
     )
 
     // ── toChannel: null when options empty ──────────────────────────────────
@@ -269,5 +271,42 @@ class ChannelMapperTest {
         )
         val result = channel.toChannel("Deportivos")!!
         assertEquals(false, result.isRadio)
+    }
+
+    // ── toChannel: referer ──────────────────────────────────────────────────
+
+    @Test
+    fun `toChannel uses web origin as referer when extra_info requires it`() {
+        val channel = tdtChannel(web = "https://www.telebilbao.es/directo", extraInfo = listOf("UAG", "REF"))
+
+        assertEquals("https://www.telebilbao.es/", channel.toChannel("País Vasco")?.referer)
+    }
+
+    @Test
+    fun `toChannel uses the cdnmedia referer for REFI1 channels`() {
+        val channel = tdtChannel(web = "https://www.tvcostabrava.com/", extraInfo = listOf("UAG", "REFI1"))
+
+        assertEquals("https://cdnmedia.tv/", channel.toChannel("Cataluña")?.referer)
+    }
+
+    @Test
+    fun `toChannel uses the castr player referer for REFC1 channels`() {
+        val channel = tdtChannel(web = "https://www.rtvmanilva.com/", extraInfo = listOf("NONAV", "REFC1"))
+
+        assertEquals("https://player.castr.com/", channel.toChannel("Andalucía")?.referer)
+    }
+
+    @Test
+    fun `toChannel has no referer when extra_info does not require it`() {
+        val channel = tdtChannel(web = "https://ptvtelecom.com/canales/sevilla.html", extraInfo = listOf("UAGB"))
+
+        assertEquals("", channel.toChannel("Andalucía")?.referer)
+    }
+
+    @Test
+    fun `toChannel has no referer when channel has no web`() {
+        val channel = tdtChannel(web = null, extraInfo = listOf("REF"))
+
+        assertEquals("", channel.toChannel("Andalucía")?.referer)
     }
 }
