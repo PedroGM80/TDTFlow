@@ -169,13 +169,58 @@ jobs:
           name: release-apk
           path: app/build/outputs/apk/release/*.apk
 
+  # ── Prueba de humo de la release minificada ─────────────────────────────
+  # Instala la release (con R8) en un emulador y la arranca una vez. Si la app
+  # se cierra al abrir (p. ej. R8 quita una clase que se crea por reflexión),
+  # falla aquí y no se sube nada a Google Play.
+  smoke-release:
+    name: Smoke Test Release (emulador)
+    needs: build-release
+    if: needs.build-release.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_ID: com.pedrogm.tdtflow
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v4
+        with:
+          name: release-apk
+          path: dist
+
+      - name: Preparar APK
+        run: cp "$(ls dist/*.apk | head -1)" universal.apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Instalar y arrancar en emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            adb install -r universal.apk
+            adb logcat -c
+            adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+            sleep 20
+            adb logcat -d -b crash > crash.txt || true
+            if grep -q "$APP_ID" crash.txt || ! adb shell pidof "$APP_ID" > /dev/null; then echo "::error::La release se cierra al arrancar"; cat crash.txt; adb logcat -d | grep -E "AndroidRuntime|FATAL" | tail -60; exit 1; fi
+            echo "La release arranca y sigue viva tras 20 s"
+
   # ── Subida automática a Google Play (prueba interna) ───────────────────
   # Necesita el secreto PLAY_SERVICE_ACCOUNT_JSON (la misma cuenta de servicio
   # que usan Tarot Gitano y PoemBox). Sin el secreto, el paso se salta sin fallar.
   upload-play:
     name: Upload to Google Play (internal)
-    needs: build-release
-    if: github.ref == 'refs/heads/master'
+    needs: [ build-release, smoke-release ]
+    if: github.ref == 'refs/heads/master' && needs.smoke-release.result == 'success'
     runs-on: ubuntu-latest
     env:
       PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
