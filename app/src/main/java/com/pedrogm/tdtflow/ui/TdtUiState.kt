@@ -22,4 +22,9 @@ data class TdtUiState(
     val scheduleVisible: Boolean = false,
     val isScheduleLoading: Boolean = false,
     val schedule: List<Program> = emptyList()
-)
+) {
+    /** Hay vídeo en marcha (no radio): la pantalla debe seguir encendida. */
+    val isWatchingVideo: Boolean
+        get() = currentChannel?.isRadio == false &&
+            (playerState == PlayerState.PLAYING || playerState == PlayerState.BUFFERING)
+}

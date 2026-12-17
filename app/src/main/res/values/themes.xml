@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.TDTFlow" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
+        <!-- Mismo tono que el splash de TeckelSoft para que no haya parpadeo al arrancar -->
+        <item name="android:windowBackground">@color/teckelsoft_ink</item>
     </style>
 </resources>

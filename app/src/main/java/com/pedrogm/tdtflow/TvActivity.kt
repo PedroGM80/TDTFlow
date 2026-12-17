@@ -17,6 +17,7 @@ import com.pedrogm.tdtflow.ui.TdtViewModel
 import com.pedrogm.tdtflow.ui.options.OptionsMenuIntent
 import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
 import com.pedrogm.tdtflow.ui.tv.TvNavGraph
+import com.pedrogm.tdtflow.ui.util.keepScreenOnWhile
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -35,20 +36,23 @@ class TvActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         telemetry.setFormFactor(FormFactor.TV)
+        keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
         registerStopOnBack()
         setContent {
-            com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
-                TvNavGraph(
-                    viewModel = viewModel,
-                    optionsViewModel = optionsViewModel,
-                    onExit = {
-                        // Clean exit: release the player and the MediaSession service
-                        // instead of killing the process.
-                        viewModel.onIntent(TdtIntent.StopPlayback)
-                        finishAndRemoveTask()
-                    },
-                    onScreenView = telemetry::logScreen
-                )
+            com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
+                com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
+                    TvNavGraph(
+                        viewModel = viewModel,
+                        optionsViewModel = optionsViewModel,
+                        onExit = {
+                            // Clean exit: release the player and the MediaSession service
+                            // instead of killing the process.
+                            viewModel.onIntent(TdtIntent.StopPlayback)
+                            finishAndRemoveTask()
+                        },
+                        onScreenView = telemetry::logScreen
+                    )
+                }
             }
         }
     }
