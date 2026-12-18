@@ -106,4 +106,21 @@ class EpgRepositoryImplTest {
         assertEquals(1, radioSchedule.size)
         assertEquals("Radio show", radioSchedule.first().title)
     }
+
+    @Test
+    fun `getAllSchedules returns every channel sorted by start time in millis`() = runTest {
+        val api = FakeEpgApi(
+            tvEpg = listOf(
+                TdtEpgChannelEntry(name = "La1.TV", events = listOf(event(2_000, 3_000, "B"), event(1_000, 2_000, "A"))),
+                TdtEpgChannelEntry(name = "La2.TV", events = listOf(event(1_000, 2_000, "C"))),
+            )
+        )
+        val repository = EpgRepositoryImpl(tdtApi = api, ioDispatcher = testDispatcher)
+
+        val all = repository.getAllSchedules()
+
+        assertEquals(setOf("La1.TV", "La2.TV"), all.keys)
+        assertEquals(listOf("A", "B"), all.getValue("La1.TV").map { it.title })
+        assertEquals(1_000_000L, all.getValue("La1.TV").first().startTime)
+    }
 }
