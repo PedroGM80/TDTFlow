@@ -75,6 +75,11 @@ class EpgRepositoryImpl(
         }
     }
 
+    override suspend fun getAllSchedules(): Map<String, List<Program>> =
+        epgIndex().mapValues { (epgId, events) ->
+            events.map { it.toProgram(epgId) }.sortedBy { it.startTime }
+        }
+
     override fun getSchedule(epgId: String): Flow<List<Program>> = flow {
         if (epgId.isBlank()) {
             emit(emptyList())
