@@ -99,4 +99,9 @@
     <string name="share_app_text">Mira la TDT i la ràdio en directe gratis amb TDTFlow: %1$s</string>
     <string name="share_chooser_title">Comparteix amb</string>
     <string name="options_share">Comparteix</string>
+    <string name="guide_title">Guia de programació</string>
+    <string name="guide_short">Guia</string>
+    <string name="guide_empty">No hi ha guia de programació disponible ara mateix</string>
+    <string name="guide_next">A les %1$s: %2$s</string>
+    <string name="guide_watch">Veure ara</string>
 </resources>

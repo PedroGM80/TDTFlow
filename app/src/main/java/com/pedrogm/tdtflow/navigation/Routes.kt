@@ -11,7 +11,13 @@ sealed interface Route {
     data object Favorites : Route
 
     @Serializable
+    data object Guide : Route
+
+    @Serializable
     data object TvChannels : Route
+
+    @Serializable
+    data object TvGuide : Route
 
     @Serializable
     data object TvFavorites : Route

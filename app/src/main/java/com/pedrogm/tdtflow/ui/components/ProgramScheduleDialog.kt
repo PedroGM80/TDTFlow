@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -48,7 +49,9 @@ fun ProgramScheduleDialog(
     channelName: String,
     isLoading: Boolean,
     schedule: List<Program>,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Si se pasa, la cabecera muestra un botón para ver el canal. */
+    onWatch: (() -> Unit)? = null
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -75,6 +78,11 @@ fun ProgramScheduleDialog(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
+                onWatch?.let { watch ->
+                    Button(onClick = watch) {
+                        Text(stringResource(R.string.guide_watch))
+                    }
+                }
                 IconButton(onClick = onDismiss) {
                     Icon(
                         imageVector = Lucide.X,
