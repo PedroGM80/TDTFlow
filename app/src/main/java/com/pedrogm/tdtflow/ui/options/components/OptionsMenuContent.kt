@@ -59,6 +59,10 @@ internal fun OptionsMenuContent(
 
         ShareSection()
 
+        HorizontalDivider(modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_medium)))
+
+        MoreAppsSection()
+
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
     }
 }

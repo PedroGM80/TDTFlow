@@ -104,4 +104,5 @@
     <string name="guide_empty">No hi ha guia de programació disponible ara mateix</string>
     <string name="guide_next">A les %1$s: %2$s</string>
     <string name="guide_watch">Veure ara</string>
+    <string name="options_more_apps">Més apps de TeckelSoft</string>
 </resources>
