@@ -38,6 +38,7 @@ import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Settings
 import com.composables.icons.lucide.X
 import com.pedrogm.tdtflow.R
+import com.pedrogm.tdtflow.ads.BannerAd
 import com.pedrogm.tdtflow.ui.TdtIntent
 import com.pedrogm.tdtflow.ui.TdtUiState
 import com.pedrogm.tdtflow.ui.TdtViewModel
@@ -155,12 +156,16 @@ internal fun LandscapeBrowserLayout(
                 onCategorySelected = { viewModel.onIntent(TdtIntent.FilterByCategory(it)) }
             )
 
+            TarotPromoCard()
+
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = horizontalGridSize),
                 contentPadding = PaddingValues(dimensionResource(R.dimen.spacing_medium)),
                 horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
                 verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_medium)),
-                modifier = Modifier.fillMaxSize()
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
             ) {
                 channelItemsWithRadioSeparator(uiState.filteredChannels) { channel ->
                     ChannelCard(
@@ -171,6 +176,8 @@ internal fun LandscapeBrowserLayout(
                     ) { favoritesViewModel.onIntent(FavoritesIntent.ToggleFavorite(channel.url)) }
                 }
             }
+
+            BannerAd()
         }
     }
 }

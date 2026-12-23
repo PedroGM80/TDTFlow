@@ -105,4 +105,7 @@
     <string name="guide_next">A las %1$s: %2$s</string>
     <string name="guide_watch">Ver ahora</string>
     <string name="options_more_apps">Más apps de TeckelSoft</string>
+    <string name="promo_tarot_title">Prueba Tarot Gitano</string>
+    <string name="promo_tarot_text">Tu tirada de tarot de Marsella, gratis</string>
+    <string name="promo_dismiss">Cerrar</string>
 </resources>

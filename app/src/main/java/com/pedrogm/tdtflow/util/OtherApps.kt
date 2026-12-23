@@ -14,8 +14,10 @@ data class OtherApp(val name: String, val packageName: String) {
 }
 
 object OtherApps {
+    val tarot = OtherApp("Tarot Gitano", "dev.pgm.gypsytarot")
+
     val all = listOf(
-        OtherApp("Tarot Gitano", "dev.pgm.gypsytarot"),
+        tarot,
         OtherApp("Echar las Cartas", "com.teckelsoft.echarlascartas"),
         OtherApp("Runa del Norte", "com.teckelsoft.runadelnorte"),
         OtherApp("Farolero", "com.teckelsoft.farolero"),

@@ -121,6 +121,8 @@ internal fun PortraitLayout(
                 onRevalidate = { viewModel.onIntent(TdtIntent.RevalidateChannels) }
             )
 
+            if (!isPlaying) TarotPromoCard()
+
             ChannelContent(
                 uiState = uiState,
                 viewModel = viewModel,
