@@ -104,4 +104,8 @@
     <string name="guide_empty">No TV guide available right now</string>
     <string name="guide_next">At %1$s: %2$s</string>
     <string name="guide_watch">Watch now</string>
+    <string name="options_more_apps">More TeckelSoft apps</string>
+    <string name="promo_tarot_title">Try Tarot Gitano</string>
+    <string name="promo_tarot_text">Free Marseille tarot readings</string>
+    <string name="promo_dismiss">Close</string>
 </resources>
