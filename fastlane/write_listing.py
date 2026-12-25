@@ -12,9 +12,6 @@ No incluye Antena 3, laSexta, Telecinco, Cuatro ni los demás canales de Atresme
 QUÉ PUEDES VER
 Más de 100 canales nacionales, autonómicos y temáticos, ordenados por categorías: General, Noticias, Deportes, Infantil, Entretenimiento, Regional, Música y más. Encuentra cualquiera con el buscador.
 
-GUÍA DE PROGRAMACIÓN
-Consulta qué emite ahora cada canal y qué viene después.
-
 MÁS DE 50 EMISORAS DE RADIO
 Escúchalas con la pantalla apagada y contrólalas desde la notificación.
 
@@ -31,7 +28,7 @@ A TU MEDIDA
 • En español, catalán e inglés.
 
 PUBLICIDAD
-La app es gratis y se mantiene con un banner en móvil y tablet. No hay anuncios a pantalla completa ni en Android TV.
+La app es gratis y no lleva anuncios de terceros. Solo recomienda otras apps de TeckelSoft.
 
 TDTFlow solo reproduce emisiones oficiales de libre difusión. Algunos canales pueden no estar disponibles según tu ubicación.
 
