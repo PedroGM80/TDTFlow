@@ -9,10 +9,11 @@ Uso: scripts/build_channel_list.py [carpeta con TELEVISION.md y RADIO.md]
 import json
 import re
 import sys
-import urllib.request
+from http.client import HTTPSConnection
 from pathlib import Path
 
-SOURCE = "https://raw.githubusercontent.com/LaQuay/TDTChannels/master/"
+SOURCE_HOST = "raw.githubusercontent.com"
+SOURCE_PATH = "/LaQuay/TDTChannels/master/"
 OUT = Path(__file__).resolve().parent.parent / "lists"
 MIN_CHANNELS = 100  # Por debajo, la fuente ha cambiado de formato: no pisar la lista buena.
 
@@ -33,8 +34,15 @@ AMBITS = {
 def read(name: str) -> str:
     if len(sys.argv) > 1:
         return (Path(sys.argv[1]) / name).read_text(encoding="utf-8")
-    with urllib.request.urlopen(SOURCE + name, timeout=30) as response:
+    connection = HTTPSConnection(SOURCE_HOST, timeout=30)
+    try:
+        connection.request("GET", SOURCE_PATH + name)
+        response = connection.getresponse()
+        if response.status != 200:
+            sys.exit(f"{name}: el servidor responde {response.status}")
         return response.read().decode("utf-8")
+    finally:
+        connection.close()
 
 
 def links(cell: str) -> list[tuple[str, str]]:
