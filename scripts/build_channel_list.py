@@ -80,6 +80,12 @@ def build(markdown: str, is_tv: bool) -> dict:
     }
 
 
+def dump(data: dict) -> str:
+    """JSON compacto con un canal por línea, para que los cambios se lean bien en Git."""
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return text.replace('{"name":', '\n{"name":') + "\n"
+
+
 def main() -> None:
     OUT.mkdir(exist_ok=True)
     for source, target in (("TELEVISION.md", "tv.json"), ("RADIO.md", "radio.json")):
@@ -87,7 +93,7 @@ def main() -> None:
         total = sum(len(a["channels"]) for c in data["countries"] for a in c["ambits"])
         if total < MIN_CHANNELS:
             sys.exit(f"{source}: solo {total} canales; revisa el formato de la fuente")
-        (OUT / target).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        (OUT / target).write_text(dump(data), encoding="utf-8")
         print(f"{target}: {total} canales")
 
 
