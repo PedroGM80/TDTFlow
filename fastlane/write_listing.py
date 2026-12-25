@@ -4,36 +4,42 @@ import os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'metadata', 'android')
 
-ES_FULL = """Ve la televisión TDT española y escucha la radio en directo, gratis y sin registrarte. Abre la app, elige un canal y listo: en el móvil, en la tablet, en tu Android TV o Google TV, o en la tele grande con Chromecast.
+ES_FULL = """Ve la TDT de libre difusión y escucha la radio en directo, gratis y sin registrarte. Abre la app, elige un canal y listo: en el móvil, la tablet, tu Android TV o Google TV, o en la tele con Chromecast.
 
-Sin cuentas, sin suscripciones y sin publicidad.
+ANTES DE INSTALAR
+No incluye Antena 3, laSexta, Telecinco, Cuatro ni los demás canales de Atresmedia y Mediaset, porque esos grupos no permiten usar sus emisiones en apps de terceros.
 
-MÁS DE 100 CANALES DE TDT
-Canales nacionales, autonómicos y temáticos de libre difusión, ordenados por categorías: General, Noticias, Deportes, Infantil, Entretenimiento, Regional, Música y más. Encuentra cualquiera al instante con el buscador.
+QUÉ PUEDES VER
+Más de 100 canales nacionales, autonómicos y temáticos, ordenados por categorías: General, Noticias, Deportes, Infantil, Entretenimiento, Regional, Música y más. Encuentra cualquiera con el buscador.
+
+GUÍA DE PROGRAMACIÓN
+Consulta qué emite ahora cada canal y qué viene después.
 
 MÁS DE 50 EMISORAS DE RADIO
-Escucha la radio en directo con la pantalla apagada: reproducción en segundo plano con controles en la notificación.
+Escúchalas con la pantalla apagada y contrólalas desde la notificación.
 
 EN LA TELE GRANDE
-• Chromecast y Google Cast: manda cualquier canal a tu televisor con un toque.
-• App para Android TV y Google TV pensada para el mando a distancia.
-• Picture-in-Picture: sigue viendo un canal en una ventana flotante mientras usas otras apps.
+• Chromecast y Google Cast: envía un canal al televisor con un toque.
+• App para Android TV y Google TV, pensada para el mando a distancia.
+• Ventana flotante para seguir viendo un canal mientras usas otras apps.
 
 A TU MEDIDA
-• Favoritos para tener tus canales a mano, con copia de seguridad para importarlos y exportarlos.
-• Búfer configurable (rápido, equilibrado o estable) según tu conexión.
-• Detección de canales caídos, con reintento y lista de respaldo.
+• Favoritos, con copia de seguridad.
+• Búfer rápido, equilibrado o estable, según tu conexión.
+• Aviso de canales caídos, con reintento.
 • Tema claro, oscuro o automático.
-• App en español, catalán e inglés.
+• En español, catalán e inglés.
 
-SOBRE LOS CANALES
-TDTFlow solo reproduce emisiones oficiales de libre difusión. Algunos grupos audiovisuales, como Atresmedia y Mediaset, no permiten usar sus emisiones en aplicaciones de terceros, por eso no aparecen. La disponibilidad de algunos canales puede depender de tu ubicación.
+PUBLICIDAD
+La app es gratis y se mantiene con un banner en móvil y tablet. No hay anuncios a pantalla completa ni en Android TV.
 
-TDTFlow está hecha por un desarrollador independiente. Si te gusta, una valoración en Google Play ayuda muchísimo."""
+TDTFlow solo reproduce emisiones oficiales de libre difusión. Algunos canales pueden no estar disponibles según tu ubicación.
+
+Hecha por TeckelSoft, un desarrollador independiente. Si algo falla, escríbenos y lo revisamos."""
 
 EN_FULL = """Watch Spanish free-to-air TV (TDT) and listen to Spanish radio live, for free and without signing up. Open the app, pick a channel and you're watching: on your phone, tablet, Android TV or Google TV, or on the big screen with Chromecast.
 
-No accounts, no subscriptions and no ads.
+No accounts and no subscriptions.
 
 100+ SPANISH TV CHANNELS
 National, regional and thematic free-to-air channels from Spain, sorted into categories: General, News, Sports, Kids, Entertainment, Regional, Music and more. Find any channel instantly with search.
@@ -62,7 +68,7 @@ EN_US_FULL = EN_FULL.replace('Favourites', 'Favorites')
 
 CA_FULL = """Mira la televisió TDT espanyola i escolta la ràdio en directe, gratis i sense registrar-te. Obre l'app, tria un canal i ja està: al mòbil, a la tauleta, a l'Android TV o Google TV, o a la tele gran amb Chromecast.
 
-Sense comptes, sense subscripcions i sense publicitat.
+Sense comptes i sense subscripcions.
 
 MÉS DE 100 CANALS DE TDT
 Canals estatals, autonòmics i temàtics de lliure difusió, inclosos TV3 i els canals de 3Cat, ordenats per categories: General, Notícies, Esports, Infantil, Entreteniment, Regional, Música i més. Troba'n qualsevol a l'instant amb el cercador.
@@ -89,7 +95,7 @@ TDTFlow l'ha fet un desenvolupador independent. Si t'agrada, una valoració a Go
 
 GL_FULL = """Mira a televisión TDT española e escoita a radio en directo, de balde e sen rexistrarte. Abre a app, escolle unha canle e listo: no móbil, na tableta, na túa Android TV ou Google TV, ou na tele grande con Chromecast.
 
-Sen contas, sen subscricións e sen publicidade.
+Sen contas e sen subscricións.
 
 MÁIS DE 100 CANLES DE TDT
 Canles estatais, autonómicas e temáticas de libre difusión, ordenadas por categorías: Xeral, Noticias, Deportes, Infantil, Entretemento, Rexional, Música e máis. Atopa calquera ao instante co buscador.
@@ -116,7 +122,7 @@ TDTFlow está feita por un desenvolvedor independente. Se che gusta, unha valora
 
 EU_FULL = """Ikusi Espainiako TDT telebista eta entzun irratia zuzenean, doan eta erregistratu gabe. Ireki aplikazioa, aukeratu kanal bat eta kitto: mugikorrean, tabletan, Android TV edo Google TV-n, edo telebista handian Chromecast-ekin.
 
-Konturik gabe, harpidetzarik gabe eta publizitaterik gabe.
+Konturik gabe eta harpidetzarik gabe.
 
 100 TDT KANAL BAINO GEHIAGO
 Doako kanal estatalak, autonomikoak eta tematikoak, ETB barne, kategoriatan antolatuta: Orokorra, Albisteak, Kirolak, Haurrak, Entretenimendua, Eskualdekoa, Musika eta gehiago. Bilatzailearekin edozein kanal berehala aurkituko duzu.
