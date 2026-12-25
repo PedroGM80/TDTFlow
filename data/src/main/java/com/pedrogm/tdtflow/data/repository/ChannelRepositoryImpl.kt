@@ -54,7 +54,7 @@ class ChannelRepositoryImpl(
 
     private suspend fun loadChannels(): List<Channel> = withContext(ioDispatcher) {
         try {
-            Log.d(TAG, "Loading channels from TDTChannels API...")
+            Log.d(TAG, "Loading channels list...")
 
             // Build fallback list concurrently with network requests
             val fallbackDeferred = async { fallbackChannels() }
@@ -80,7 +80,7 @@ class ChannelRepositoryImpl(
             Log.d(TAG, "Total combined channels: ${combined.size}")
             combined
         } catch (e: Exception) {
-            Log.e(TAG, "Error loading TDTChannels: ${e.message}", e)
+            Log.e(TAG, "Error loading channel list: ${e.message}", e)
             val fallback = fallbackChannels()
             Log.d(TAG, "Using only ${fallback.size} fallback channels")
             onError(e)

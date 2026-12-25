@@ -39,6 +39,5 @@ class ChannelTest {
         val channel = Channel(name = "La 1", url = "https://rtve.m3u8")
         assertEquals("", channel.logo)
         assertEquals(ChannelCategory.GENERAL, channel.category)
-        assertEquals("", channel.epgId)
     }
 }

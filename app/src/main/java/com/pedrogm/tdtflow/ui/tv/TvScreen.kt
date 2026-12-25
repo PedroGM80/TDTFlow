@@ -29,7 +29,6 @@ fun TvScreen(
     favoritesViewModel: FavoritesViewModel,
     optionsViewModel: OptionsMenuViewModel,
     onNavigateToFavorites: () -> Unit,
-    onNavigateToGuide: () -> Unit,
     onExit: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -57,7 +56,6 @@ fun TvScreen(
                         favoritesViewModel = favoritesViewModel,
                         optionsViewModel = optionsViewModel,
                         onNavigateToFavorites = onNavigateToFavorites,
-                        onNavigateToGuide = onNavigateToGuide,
                         onExit = onExit
                     )
                 }

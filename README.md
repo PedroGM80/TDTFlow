@@ -37,7 +37,7 @@
 - **9 category filters** — General, News, Sports, Kids, Entertainment, Regional, Music, International, Other.
 - **Radio / TV visual separator** — channels are automatically classified as radio (by stream format, ambit name, or channel name) and displayed in a clearly separated section within each mixed-content category.
 - **Real-time search** with 300 ms debounce to minimise recompositions.
-- **Real EPG (programme guide)** — "Now Playing" on the player overlay and a full per-channel schedule dialog, both backed by the live tdtchannels.com EPG feed (not mocked data).
+- **Own channel list** — `lists/tv.json` and `lists/radio.json`, built by `scripts/build_channel_list.py` from the Apache-2.0 Markdown lists of [TDTChannels](https://github.com/LaQuay/TDTChannels) and served by GitHub Pages (see `lists/NOTICE.md`).
 - **Broken channel detection** — automatic marking after an 8-second buffering timeout or a playback error; counter shown in the UI with options to retry individual channels or revalidate all.
 - **Exit button** — dedicated power icon on the main screen for all platforms to fully terminate the app and remove it from recent tasks.
 - **Persistent favourites** — stored in SharedPreferences, restored across sessions, accessible from a dedicated screen; supports **import / export to/from JSON files** (Android Storage Access Framework) for easy backup and sharing.
@@ -307,9 +307,9 @@ TDTFlow/
 │       └── testFixtures/java/...   # Shared fakes for unit + instrumented tests
 ├── domain/                     # Pure Kotlin business logic
 │   └── src/main/java/.../
-│       ├── model/              # Channel, ChannelCategory, Program
+│       ├── model/              # Channel, ChannelCategory
 │       ├── repository/         # Repository interfaces
-│       ├── usecase/            # GetChannels, AddFavorite, GetNowPlaying …
+│       ├── usecase/            # GetChannels, AddFavorite …
 │       ├── tracker/            # BrokenChannelTracker interface
 │       └── ChannelFilterLogic  # Filter + search algorithm
 ├── data/                       # Data layer
@@ -317,12 +317,13 @@ TDTFlow/
 │       ├── di/                 # NetworkModule, DatabaseModule (Hilt)
 │       ├── remote/             # Ktor client, TdtApi, ChannelMapper, MapperConstants
 │       ├── local/              # Room database, ChannelDao, ChannelEntity
-│       ├── repository/         # ChannelRepositoryImpl, FavoritesRepositoryImpl,
-│       │                       # MockEpgRepositoryImpl
+│       ├── repository/         # ChannelRepositoryImpl, FavoritesRepositoryImpl
 │       ├── fallback/           # FallbackChannels (50+ hardcoded)
 │       ├── BrokenChannelTrackerImpl
 │       └── OptionsDataStore    # DataStore-backed preferences
+├── lists/                      # Channel list served by GitHub Pages
 ├── scripts/
+│   ├── build_channel_list.py   # Regenerates lists/*.json
 │   └── bump_version.sh         # Semantic version bumping (major/minor/patch)
 ├── version.properties          # Source of truth for versionName + versionCode
 └── .github/workflows/

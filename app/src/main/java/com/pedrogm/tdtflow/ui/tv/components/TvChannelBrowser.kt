@@ -49,7 +49,6 @@ internal fun TvChannelBrowser(
     favoritesViewModel: FavoritesViewModel,
     optionsViewModel: OptionsMenuViewModel,
     onNavigateToFavorites: () -> Unit,
-    onNavigateToGuide: () -> Unit,
     onExit: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,7 +77,6 @@ internal fun TvChannelBrowser(
                 showSearch = showSearch,
                 onToggleSearch = { showSearch = !showSearch },
                 onNavigateToFavorites = onNavigateToFavorites,
-                onNavigateToGuide = onNavigateToGuide,
                 onShowOptions = { optionsViewModel.onIntent(OptionsMenuIntent.Open) },
                 onExit = onExit
             )

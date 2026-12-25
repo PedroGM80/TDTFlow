@@ -10,11 +10,8 @@ import com.pedrogm.tdtflow.analytics.Telemetry
 import com.pedrogm.tdtflow.domain.ChannelFilterLogic
 import com.pedrogm.tdtflow.domain.model.Channel
 import com.pedrogm.tdtflow.domain.model.ChannelCategory
-import com.pedrogm.tdtflow.domain.model.Program
 import com.pedrogm.tdtflow.domain.tracker.BrokenChannelTracker
 import com.pedrogm.tdtflow.domain.usecase.GetChannelsUseCase
-import com.pedrogm.tdtflow.domain.usecase.GetNowPlayingUseCase
-import com.pedrogm.tdtflow.domain.usecase.GetProgramScheduleUseCase
 import com.pedrogm.tdtflow.player.PlayerState
 import com.pedrogm.tdtflow.player.TdtPlayer
 import com.pedrogm.tdtflow.util.Constants
@@ -24,7 +21,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
@@ -37,8 +33,6 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onCompletion
@@ -52,8 +46,6 @@ import javax.inject.Inject
 @UnstableApi
 class TdtViewModel(
     private val getChannelsUseCase: GetChannelsUseCase,
-    private val getNowPlayingUseCase: GetNowPlayingUseCase,
-    private val getProgramScheduleUseCase: GetProgramScheduleUseCase,
     private val brokenChannelTracker: BrokenChannelTracker,
     private val loadError: (Throwable) -> String,
     /** Factory receives the ViewModel's coroutine scope so PlayerController can launch jobs. */
@@ -65,16 +57,12 @@ class TdtViewModel(
 
     @Inject constructor(
         getChannelsUseCase: GetChannelsUseCase,
-        getNowPlayingUseCase: GetNowPlayingUseCase,
-        getProgramScheduleUseCase: GetProgramScheduleUseCase,
         brokenChannelTracker: BrokenChannelTracker,
         tdtPlayer: TdtPlayer,
         telemetry: Telemetry,
         @ApplicationContext context: Context
     ) : this(
         getChannelsUseCase = getChannelsUseCase,
-        getNowPlayingUseCase = getNowPlayingUseCase,
-        getProgramScheduleUseCase = getProgramScheduleUseCase,
         brokenChannelTracker = brokenChannelTracker,
         loadError = { e ->
             context.getString(R.string.error_loading_channels, e.localizedMessage ?: context.getString(R.string.unknown_error))
@@ -101,12 +89,8 @@ class TdtViewModel(
     private val _isLoading = MutableStateFlow(true)
     private val _error = MutableStateFlow<String?>(null)
     private val _showBrokenChannels = MutableStateFlow(false)
-    private val _scheduleVisible = MutableStateFlow(false)
-    private val _isScheduleLoading = MutableStateFlow(false)
-    private val _schedule = MutableStateFlow<List<Program>>(emptyList())
 
     private var loadJob: Job? = null
-    private var scheduleJob: Job? = null
 
     /** Canal pedido por un enlace compartido antes de que la lista termine de cargar. */
     private var pendingChannelName: String? = null
@@ -146,18 +130,6 @@ class TdtViewModel(
             initialValue = emptyList()
         )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val _nowPlaying: StateFlow<Program?> = playerController.currentChannel
-        .flatMapLatest { channel ->
-            if (channel != null) getNowPlayingUseCase(channel.epgId)
-            else flowOf(null)
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(TimeConstants.FLOW_SUBSCRIPTION_TIMEOUT_MS),
-            initialValue = null
-        )
-
     // ── Estado UI combinado ─────────────────────────────────────────
 
     val uiState: StateFlow<TdtUiState> = combine(
@@ -166,15 +138,11 @@ class TdtViewModel(
         _selectedCategory,
         _searchQuery,
         _isLoading,
-        _nowPlaying,
         _channels,
         _error,
         brokenChannelTracker.brokenUrls,
         _showBrokenChannels,
-        playerController.playerState,
-        _scheduleVisible,
-        _isScheduleLoading,
-        _schedule
+        playerController.playerState
     ) { args ->
         @Suppress("UNCHECKED_CAST")
         val filtered = args[0] as List<Channel>
@@ -182,18 +150,13 @@ class TdtViewModel(
         val category = args[2] as ChannelCategory?
         val query = args[3] as String
         val loading = args[4] as Boolean
-        val nowPlaying = args[5] as Program?
         @Suppress("UNCHECKED_CAST")
-        val channels = args[6] as List<Channel>
-        val error = args[7] as String?
+        val channels = args[5] as List<Channel>
+        val error = args[6] as String?
         @Suppress("UNCHECKED_CAST")
-        val brokenUrls = args[8] as Set<String>
-        val showBroken = args[9] as Boolean
-        val playerState = args[10] as PlayerState
-        val scheduleVisible = args[11] as Boolean
-        val isScheduleLoading = args[12] as Boolean
-        @Suppress("UNCHECKED_CAST")
-        val schedule = args[13] as List<Program>
+        val brokenUrls = args[7] as Set<String>
+        val showBroken = args[8] as Boolean
+        val playerState = args[9] as PlayerState
 
         TdtUiState(
             channels = channels,
@@ -206,11 +169,7 @@ class TdtViewModel(
             error = error,
             brokenChannelsCount = brokenUrls.size,
             showBrokenChannels = showBroken,
-            playerState = playerState,
-            nowPlaying = nowPlaying,
-            scheduleVisible = scheduleVisible,
-            isScheduleLoading = isScheduleLoading,
-            schedule = schedule
+            playerState = playerState
         )
     }.stateIn(
         scope = viewModelScope,
@@ -262,8 +221,6 @@ class TdtViewModel(
             is TdtIntent.SeekRelative -> playerController.seekRelative(intent.offsetMs)
             is TdtIntent.NextChannel -> navigateChannel(1)
             is TdtIntent.PreviousChannel -> navigateChannel(-1)
-            is TdtIntent.ShowSchedule -> showSchedule()
-            is TdtIntent.DismissSchedule -> dismissSchedule()
         }
     }
 
@@ -338,26 +295,6 @@ class TdtViewModel(
         brokenChannelTracker.unmarkAsBroken(channel.url)
     }
 
-    private fun showSchedule() {
-        val channel = playerController.currentChannel.value ?: return
-        telemetry.logScheduleOpened(channel)
-        scheduleJob?.cancel()
-        _schedule.value = emptyList()
-        _isScheduleLoading.value = true
-        _scheduleVisible.value = true
-        scheduleJob = getProgramScheduleUseCase(channel.epgId)
-            .onEach { programs ->
-                _schedule.value = programs
-                _isScheduleLoading.value = false
-            }
-            .launchIn(viewModelScope)
-    }
-
-    private fun dismissSchedule() {
-        scheduleJob?.cancel()
-        _scheduleVisible.value = false
-    }
-
     private fun navigateChannel(delta: Int) {
         val currentList = uiState.value.filteredChannels
         val currentChannel = uiState.value.currentChannel ?: return
@@ -377,7 +314,6 @@ class TdtViewModel(
 
     override fun onCleared() {
         loadJob?.cancel()
-        scheduleJob?.cancel()
         playerController.release()
     }
 

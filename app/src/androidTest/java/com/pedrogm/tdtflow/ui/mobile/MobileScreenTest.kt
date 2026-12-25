@@ -10,13 +10,10 @@ import com.pedrogm.tdtflow.R
 import com.pedrogm.tdtflow.data.NoOpOptionsPreferences
 import com.pedrogm.tdtflow.domain.model.Channel
 import com.pedrogm.tdtflow.domain.model.ChannelCategory
-import com.pedrogm.tdtflow.domain.repository.EpgRepository
 import com.pedrogm.tdtflow.domain.usecase.AddFavoriteUseCase
 import com.pedrogm.tdtflow.domain.usecase.ClearFavoritesUseCase
 import com.pedrogm.tdtflow.domain.usecase.GetChannelsUseCase
 import com.pedrogm.tdtflow.domain.usecase.GetFavoritesUseCase
-import com.pedrogm.tdtflow.domain.usecase.GetNowPlayingUseCase
-import com.pedrogm.tdtflow.domain.usecase.GetProgramScheduleUseCase
 import com.pedrogm.tdtflow.domain.usecase.ImportFavoritesUseCase
 import com.pedrogm.tdtflow.domain.usecase.RemoveFavoriteUseCase
 import com.pedrogm.tdtflow.fakes.FakeBrokenChannelTracker
@@ -28,7 +25,6 @@ import com.pedrogm.tdtflow.ui.favorites.FavoritesViewModel
 import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
 import com.pedrogm.tdtflow.ui.theme.TDTFlowTheme
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,14 +44,8 @@ class MobileScreenTest {
         error: Throwable? = null
     ): TdtViewModel {
         val tracker = FakeBrokenChannelTracker()
-        val epgRepo = object : EpgRepository {
-            override fun getNowPlaying(epgId: String) = flowOf(null)
-            override fun getSchedule(epgId: String) = flowOf(emptyList<com.pedrogm.tdtflow.domain.model.Program>())
-        }
         return TdtViewModel(
             getChannelsUseCase = GetChannelsUseCase(FakeChannelsRepository(channels = channels, error = error)),
-            getNowPlayingUseCase = GetNowPlayingUseCase(epgRepo),
-            getProgramScheduleUseCase = GetProgramScheduleUseCase(epgRepo),
             brokenChannelTracker = tracker,
             loadError = { e: Throwable -> "Error: ${e.message}" },
             playerControllerFactory = { scope: CoroutineScope ->

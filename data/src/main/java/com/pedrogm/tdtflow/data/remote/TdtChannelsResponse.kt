@@ -6,7 +6,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class TdtChannelsResponse(
     @SerialName("license") val license: TdtLicense? = null,
-    @SerialName("epg") val epg: TdtEpg? = null,
     @SerialName("countries") val countries: List<TdtCountry> = emptyList()
 )
 
@@ -14,12 +13,6 @@ data class TdtChannelsResponse(
 data class TdtLicense(
     @SerialName("source") val source: String? = null,
     @SerialName("url") val url: String? = null
-)
-
-@Serializable
-data class TdtEpg(
-    @SerialName("xml") val xml: String? = null,
-    @SerialName("json") val json: String? = null
 )
 
 @Serializable
@@ -39,7 +32,6 @@ data class TdtChannel(
     @SerialName("name") val name: String,
     @SerialName("web") val web: String? = null,
     @SerialName("logo") val logo: String = "",
-    @SerialName("epg_id") val epgId: String? = null,
     @SerialName("options") val options: List<TdtOption> = emptyList(),
     @SerialName("extra_info") val extraInfo: List<String>? = null
 )

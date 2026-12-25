@@ -18,7 +18,6 @@ class ChannelMapperTest {
     private fun tdtChannel(
         name: String = "Test Channel",
         logo: String = "https://logo.png",
-        epgId: String? = "test.epg",
         options: List<TdtOption> = listOf(option("m3u8", "https://stream.m3u8")),
         web: String? = null,
         extraInfo: List<String>? = null
@@ -26,7 +25,6 @@ class ChannelMapperTest {
         name = name,
         web = web,
         logo = logo,
-        epgId = epgId,
         options = options,
         extraInfo = extraInfo
     )
@@ -116,22 +114,6 @@ class ChannelMapperTest {
 
         val result = channel.toChannel("Generalistas")!!
         assertEquals("https://cdn.logo/antena3.png", result.logo)
-    }
-
-    @Test
-    fun `toChannel maps epgId correctly`() {
-        val channel = tdtChannel(epgId = "antena3.epg")
-
-        val result = channel.toChannel("Generalistas")!!
-        assertEquals("antena3.epg", result.epgId)
-    }
-
-    @Test
-    fun `toChannel maps null epgId to empty string`() {
-        val channel = tdtChannel(epgId = null)
-
-        val result = channel.toChannel("Generalistas")!!
-        assertEquals("", result.epgId)
     }
 
     // ── mapAmbitToCategory (tested via toChannel) ───────────────────────────
