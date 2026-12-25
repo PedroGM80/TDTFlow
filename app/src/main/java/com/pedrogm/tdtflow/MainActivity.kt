@@ -17,9 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.util.UnstableApi
-import androidx.compose.runtime.CompositionLocalProvider
-import com.pedrogm.tdtflow.ads.AdsController
-import com.pedrogm.tdtflow.ads.LocalAdsController
 import com.pedrogm.tdtflow.analytics.FormFactor
 import com.pedrogm.tdtflow.analytics.Telemetry
 import com.pedrogm.tdtflow.navigation.AppNavGraph
@@ -41,9 +38,6 @@ class MainActivity : AppCompatActivity() {
 
     private val viewModel: TdtViewModel by viewModels()
     private val optionsViewModel: OptionsMenuViewModel by viewModels()
-
-    @Inject
-    lateinit var adsController: AdsController
 
     @Inject lateinit var telemetry: Telemetry
 
@@ -71,23 +65,20 @@ class MainActivity : AppCompatActivity() {
         observePipEligibility()
         observeReviewMoments()
         keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
-        adsController.gather(this, lifecycleScope)
         if (savedInstanceState == null) openSharedChannel(intent)
         setContent {
-            CompositionLocalProvider(LocalAdsController provides adsController) {
-                com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
-                    com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
-                        AppNavGraph(
-                            viewModel = viewModel,
-                            optionsViewModel = optionsViewModel,
-                            onExit = {
-                                viewModel.onIntent(com.pedrogm.tdtflow.ui.TdtIntent.StopPlayback)
-                                finishAndRemoveTask()
-                            },
-                            isInPictureInPicture = isInPip.value,
-                            onScreenView = telemetry::logScreen
-                        )
-                    }
+            com.pedrogm.tdtflow.ui.components.TeckelSoftSplashHost {
+                com.pedrogm.tdtflow.ui.components.TdtAppScaffold(optionsViewModel = optionsViewModel) {
+                    AppNavGraph(
+                        viewModel = viewModel,
+                        optionsViewModel = optionsViewModel,
+                        onExit = {
+                            viewModel.onIntent(com.pedrogm.tdtflow.ui.TdtIntent.StopPlayback)
+                            finishAndRemoveTask()
+                        },
+                        isInPictureInPicture = isInPip.value,
+                        onScreenView = telemetry::logScreen
+                    )
                 }
             }
         }

@@ -37,7 +37,6 @@ import com.composables.icons.lucide.Search
 import com.composables.icons.lucide.Settings
 import com.composables.icons.lucide.X
 import com.pedrogm.tdtflow.R
-import com.pedrogm.tdtflow.ads.BannerAd
 import com.pedrogm.tdtflow.ui.TdtIntent
 import com.pedrogm.tdtflow.ui.TdtUiState
 import com.pedrogm.tdtflow.ui.TdtViewModel
@@ -164,8 +163,6 @@ internal fun LandscapeBrowserLayout(
                     ) { favoritesViewModel.onIntent(FavoritesIntent.ToggleFavorite(channel.url)) }
                 }
             }
-
-            BannerAd()
         }
     }
 }
