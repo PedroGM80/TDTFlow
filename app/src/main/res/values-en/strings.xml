@@ -85,9 +85,6 @@
     <string name="media_type_tv">Television</string>
     <string name="unknown_error">Unknown</string>
     <string name="exit_app">Exit application</string>
-    <string name="program_schedule_title">%1$s schedule</string>
-    <string name="program_schedule_empty">No schedule information available for this channel</string>
-    <string name="show_program_schedule">View schedule</string>
     <string name="tv_favorite_hint">Press and hold to favourite</string>
     <string name="restricted_channel_notice">This channel is not available. Atresmedia and Mediaset do not allow their channels to be streamed in third-party apps.</string>
 
@@ -99,11 +96,6 @@
     <string name="share_app_text">Watch Spanish TV and radio live for free with TDTFlow: %1$s</string>
     <string name="share_chooser_title">Share with</string>
     <string name="options_share">Share</string>
-    <string name="guide_title">TV guide</string>
-    <string name="guide_short">Guide</string>
-    <string name="guide_empty">No TV guide available right now</string>
-    <string name="guide_next">At %1$s: %2$s</string>
-    <string name="guide_watch">Watch now</string>
     <string name="options_more_apps">More TeckelSoft apps</string>
     <string name="promo_tarot_title">Try Tarot Gitano</string>
     <string name="promo_tarot_text">Free Marseille tarot readings</string>

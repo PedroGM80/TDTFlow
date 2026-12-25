@@ -85,9 +85,6 @@
     <string name="media_type_tv">Televisión</string>
     <string name="unknown_error">Desconocido</string>
     <string name="exit_app">Salir de la aplicación</string>
-    <string name="program_schedule_title">Programación de %1$s</string>
-    <string name="program_schedule_empty">No hay información de programación disponible para este canal</string>
-    <string name="show_program_schedule">Ver programación</string>
     <string name="tv_favorite_hint">Mantén pulsado para favorito</string>
     <string name="restricted_channel_notice">Este canal no está disponible. Atresmedia y Mediaset no permiten emitir sus canales en aplicaciones de terceros.</string>
 
@@ -99,11 +96,6 @@
     <string name="share_app_text">Mira la TDT y la radio en directo gratis con TDTFlow: %1$s</string>
     <string name="share_chooser_title">Compartir con</string>
     <string name="options_share">Compartir</string>
-    <string name="guide_title">Guía de programación</string>
-    <string name="guide_short">Guía</string>
-    <string name="guide_empty">No hay guía de programación disponible ahora mismo</string>
-    <string name="guide_next">A las %1$s: %2$s</string>
-    <string name="guide_watch">Ver ahora</string>
     <string name="options_more_apps">Más apps de TeckelSoft</string>
     <string name="promo_tarot_title">Prueba Tarot Gitano</string>
     <string name="promo_tarot_text">Tu tirada de tarot de Marsella, gratis</string>

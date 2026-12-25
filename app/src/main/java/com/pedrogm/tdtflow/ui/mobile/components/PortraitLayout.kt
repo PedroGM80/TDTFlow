@@ -36,7 +36,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.util.UnstableApi
-import com.composables.icons.lucide.CalendarDays
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Power
 import com.composables.icons.lucide.RefreshCw
@@ -69,7 +68,6 @@ internal fun PortraitLayout(
     onToggleSearch: () -> Unit,
     isPlaying: Boolean,
     onShowFavorites: () -> Unit,
-    onShowGuide: () -> Unit,
     onShowOptions: () -> Unit,
     onExit: () -> Unit,
     useTwoPane: Boolean = false,
@@ -96,7 +94,6 @@ internal fun PortraitLayout(
             MobileTopBar(
                 showSearch = showSearch,
                 onShowFavorites = onShowFavorites,
-                onShowGuide = onShowGuide,
                 onToggleSearch = onToggleSearch,
                 onRetry = { viewModel.onIntent(TdtIntent.Retry) },
                 onShowOptions = onShowOptions,
@@ -189,7 +186,6 @@ internal fun PortraitLayout(
 private fun MobileTopBar(
     showSearch: Boolean,
     onShowFavorites: () -> Unit,
-    onShowGuide: () -> Unit,
     onToggleSearch: () -> Unit,
     onRetry: () -> Unit,
     onShowOptions: () -> Unit,
@@ -210,9 +206,6 @@ private fun MobileTopBar(
             }
         },
         actions = {
-            IconButton(onClick = onShowGuide) {
-                Icon(Lucide.CalendarDays, contentDescription = stringResource(R.string.guide_title))
-            }
             IconButton(onClick = onShowFavorites) {
                 Icon(Icons.Outlined.FavoriteBorder, contentDescription = stringResource(R.string.favorites_title))
             }

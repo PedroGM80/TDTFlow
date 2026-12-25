@@ -74,10 +74,6 @@ class FirebaseTelemetry(
         })
     }
 
-    override fun logScheduleOpened(channel: Channel) {
-        analytics.logEvent(EVENT_VIEW_SCHEDULE, channel.toBundle())
-    }
-
     private fun Channel.toBundle() = Bundle().apply {
         putString(PARAM_CHANNEL_NAME, name.limit())
         putString(PARAM_CATEGORY, category.name.lowercase())
@@ -96,7 +92,6 @@ class FirebaseTelemetry(
         const val EVENT_CAST_END = "cast_session_end"
         const val EVENT_FAVORITE_ADD = "favorite_add"
         const val EVENT_FAVORITE_REMOVE = "favorite_remove"
-        const val EVENT_VIEW_SCHEDULE = "view_schedule"
 
         const val PARAM_CHANNEL_NAME = "channel_name"
         const val PARAM_CATEGORY = "channel_category"

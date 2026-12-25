@@ -20,7 +20,6 @@ interface Telemetry {
     fun logCastSession(active: Boolean)
     fun logFavoriteToggled(added: Boolean)
     fun logSearch(query: String)
-    fun logScheduleOpened(channel: Channel)
 }
 
 object NoOpTelemetry : Telemetry {
@@ -34,5 +33,4 @@ object NoOpTelemetry : Telemetry {
     override fun logCastSession(active: Boolean) = Unit
     override fun logFavoriteToggled(added: Boolean) = Unit
     override fun logSearch(query: String) = Unit
-    override fun logScheduleOpened(channel: Channel) = Unit
 }

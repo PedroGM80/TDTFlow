@@ -28,7 +28,6 @@ fun MobileScreen(
     favoritesViewModel: FavoritesViewModel,
     optionsViewModel: OptionsMenuViewModel,
     onNavigateToFavorites: () -> Unit = {},
-    onNavigateToGuide: () -> Unit = {},
     onExit: () -> Unit = {},
     isInPictureInPicture: Boolean = false,
 ) {
@@ -69,7 +68,6 @@ fun MobileScreen(
             onToggleSearch = { showSearch = !showSearch },
             isPlaying = isPlaying,
             onShowFavorites = onNavigateToFavorites,
-            onShowGuide = onNavigateToGuide,
             onShowOptions = { optionsViewModel.onIntent(OptionsMenuIntent.Open) },
             onExit = onExit,
             useTwoPane = useTwoPane,
@@ -86,7 +84,6 @@ fun MobileScreen(
             favoritesViewModel = favoritesViewModel,
             uiState = uiState,
             onNavigateToFavorites = onNavigateToFavorites,
-            onNavigateToGuide = onNavigateToGuide,
             onShowOptions = { optionsViewModel.onIntent(OptionsMenuIntent.Open) },
             onExit = onExit
         )
@@ -99,7 +96,6 @@ fun MobileScreen(
             onToggleSearch = { showSearch = !showSearch },
             isPlaying = isPlaying,
             onShowFavorites = onNavigateToFavorites,
-            onShowGuide = onNavigateToGuide,
             onShowOptions = { optionsViewModel.onIntent(OptionsMenuIntent.Open) },
             onExit = onExit
         )

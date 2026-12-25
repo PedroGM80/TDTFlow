@@ -29,8 +29,6 @@ private class FakeTdtApi(
 ) : TdtApi {
     override suspend fun getTvChannels(): TdtChannelsResponse = tvResponse
     override suspend fun getRadioChannels(): TdtChannelsResponse = radioResponse
-    override suspend fun getTvEpg(): List<com.pedrogm.tdtflow.data.remote.TdtEpgChannelEntry> = emptyList()
-    override suspend fun getRadioEpg(): List<com.pedrogm.tdtflow.data.remote.TdtEpgChannelEntry> = emptyList()
 }
 
 class ChannelRepositoryImplTest {
@@ -102,7 +100,6 @@ class ChannelRepositoryImplTest {
         name = name,
         web = null,
         logo = "",
-        epgId = "",
         options = listOf(TdtOption(format = "m3u8", url = url, geo = null, resolution = null, language = null)),
         extraInfo = null
     )

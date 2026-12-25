@@ -31,7 +31,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.composables.icons.lucide.CalendarDays
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Power
 import com.composables.icons.lucide.Search
@@ -55,7 +54,6 @@ internal fun LandscapeBrowserLayout(
     favoritesViewModel: FavoritesViewModel,
     uiState: TdtUiState,
     onNavigateToFavorites: () -> Unit,
-    onNavigateToGuide: () -> Unit,
     onShowOptions: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -90,16 +88,6 @@ internal fun LandscapeBrowserLayout(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.weight(1f))
-                IconButton(
-                    onClick = onNavigateToGuide,
-                    modifier = Modifier.size(dimensionResource(R.dimen.icon_size_card_logo))
-                ) {
-                    Icon(
-                        Lucide.CalendarDays,
-                        contentDescription = stringResource(R.string.guide_title),
-                        modifier = Modifier.size(dimensionResource(R.dimen.icon_size_action))
-                    )
-                }
                 IconButton(
                     onClick = onNavigateToFavorites,
                     modifier = Modifier.size(dimensionResource(R.dimen.icon_size_card_logo))

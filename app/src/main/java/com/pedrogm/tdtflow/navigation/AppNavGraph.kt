@@ -18,7 +18,6 @@ import com.pedrogm.tdtflow.ui.TdtIntent
 import com.pedrogm.tdtflow.ui.TdtViewModel
 import com.pedrogm.tdtflow.ui.favorites.FavoritesScreen
 import com.pedrogm.tdtflow.ui.favorites.FavoritesViewModel
-import com.pedrogm.tdtflow.ui.guide.GuideScreen
 import com.pedrogm.tdtflow.ui.mobile.MobileScreen
 import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
 import com.pedrogm.tdtflow.util.AnimationConstants
@@ -56,20 +55,8 @@ fun AppNavGraph(
                 favoritesViewModel = favoritesViewModel,
                 optionsViewModel = optionsViewModel,
                 onNavigateToFavorites = { navController.navigate(Route.Favorites) },
-                onNavigateToGuide = { navController.navigate(Route.Guide) },
                 onExit = onExit,
                 isInPictureInPicture = isInPictureInPicture
-            )
-        }
-        composable<Route.Guide> {
-            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-            GuideScreen(
-                channels = uiState.channels,
-                onWatch = { channel ->
-                    viewModel.onIntent(TdtIntent.SelectChannel(channel))
-                    navController.popBackStack()
-                },
-                onBack = { navController.popBackStack() }
             )
         }
         composable<Route.Favorites>(

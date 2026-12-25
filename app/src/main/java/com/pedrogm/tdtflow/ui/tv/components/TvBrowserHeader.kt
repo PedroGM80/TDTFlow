@@ -23,7 +23,6 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ClickableSurfaceDefaults.colors
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Surface
-import com.composables.icons.lucide.CalendarDays
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Power
 import com.composables.icons.lucide.Search
@@ -39,7 +38,6 @@ internal fun TvBrowserHeader(
     showSearch: Boolean,
     onToggleSearch: () -> Unit,
     onNavigateToFavorites: () -> Unit,
-    onNavigateToGuide: () -> Unit,
     onShowOptions: () -> Unit,
     onExit: () -> Unit,
     modifier: Modifier = Modifier
@@ -81,15 +79,6 @@ internal fun TvBrowserHeader(
             },
             contentDescription = stringResource(R.string.search_description),
             isSelected = showSearch,
-            shape = surfaceShape
-        )
-
-        Spacer(modifier = Modifier.width(spacingMedium))
-
-        HeaderButton(
-            onClick = onNavigateToGuide,
-            icon = Lucide.CalendarDays,
-            label = stringResource(R.string.guide_short),
             shape = surfaceShape
         )
 

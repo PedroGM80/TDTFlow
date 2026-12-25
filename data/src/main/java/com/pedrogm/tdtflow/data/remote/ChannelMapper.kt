@@ -37,7 +37,6 @@ fun TdtChannel.toChannel(
         url = stream,
         logo = logo,
         category = mappedCategory,
-        epgId = epgId ?: "",
         isRadio = finalIsRadio,
         referer = refererFor(extraInfo, web)
     )
