@@ -29,6 +29,7 @@
 
     <!-- Canals trencats -->
     <string name="channel_not_available">Canal no disponible</string>
+    <string name="tv_change_channel_hint">%1$s. Prem amunt o avall per canviar de canal.</string>
     <string name="show_broken_channels">Mostra tots</string>
     <string name="revalidate_channels">Revalida canals</string>
 

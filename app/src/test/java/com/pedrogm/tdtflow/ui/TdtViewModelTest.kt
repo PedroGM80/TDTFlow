@@ -314,6 +314,29 @@ class TdtViewModelTest {
         assertNull(vm.uiState.value.currentChannel)
     }
 
+    @Test
+    fun `adjacentTo wraps around the visible list`() {
+        val all = listOf(channel1, channel2, newsChannel)
+
+        assertEquals(channel2, all.adjacentTo(channel1, all, 1))
+        assertEquals(newsChannel, all.adjacentTo(channel1, all, -1))
+        assertEquals(channel1, all.adjacentTo(newsChannel, all, 1))
+    }
+
+    @Test
+    fun `adjacentTo keeps working when the current channel was hidden after failing`() {
+        val all = listOf(channel1, channel2, newsChannel)
+        val visible = listOf(channel1, newsChannel)
+
+        assertEquals(newsChannel, all.adjacentTo(channel2, visible, 1))
+        assertEquals(channel1, all.adjacentTo(channel2, visible, -1))
+    }
+
+    @Test
+    fun `adjacentTo returns null when there is nothing else to play`() {
+        assertNull(listOf(channel1).adjacentTo(channel1, emptyList(), 1))
+    }
+
     private fun TestScope.buildViewModel(): TdtViewModel {
         val vm = TdtViewModel(
             getChannelsUseCase = GetChannelsUseCase(fakeChannels),

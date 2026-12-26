@@ -48,6 +48,8 @@ class TdtViewModel(
     private val getChannelsUseCase: GetChannelsUseCase,
     private val brokenChannelTracker: BrokenChannelTracker,
     private val loadError: (Throwable) -> String,
+    /** Traduce el error técnico del reproductor a un mensaje para el usuario. */
+    private val playbackError: (String) -> String = { it },
     /** Factory receives the ViewModel's coroutine scope so PlayerController can launch jobs. */
     private val playerControllerFactory: (CoroutineScope) -> PlayerController,
     private val telemetry: Telemetry = NoOpTelemetry,
@@ -67,6 +69,7 @@ class TdtViewModel(
         loadError = { e ->
             context.getString(R.string.error_loading_channels, e.localizedMessage ?: context.getString(R.string.unknown_error))
         },
+        playbackError = { context.getString(R.string.channel_not_available) },
         playerControllerFactory = { scope ->
             PlayerController(
                 playerFactory = { tdtPlayer },
@@ -190,7 +193,7 @@ class TdtViewModel(
         playerController.playerError
             .filterNotNull()
             .onEach {
-                _error.value = it
+                _error.value = playbackError(it)
                 telemetry.logPlaybackError(playerController.currentChannel.value, it)
             }
             .launchIn(viewModelScope)
@@ -296,20 +299,9 @@ class TdtViewModel(
     }
 
     private fun navigateChannel(delta: Int) {
-        val currentList = uiState.value.filteredChannels
-        val currentChannel = uiState.value.currentChannel ?: return
-        if (currentList.isEmpty()) return
-
-        val currentIndex = currentList.indexOfFirst { it.url == currentChannel.url }
-        if (currentIndex == -1) return
-
-        val nextIndex = (currentIndex + delta).let {
-            if (it < 0) currentList.size - 1
-            else if (it >= currentList.size) 0
-            else it
-        }
-
-        selectChannel(currentList[nextIndex])
+        val state = uiState.value
+        val current = state.currentChannel ?: return
+        state.channels.adjacentTo(current, state.filteredChannels, delta)?.let(::selectChannel)
     }
 
     override fun onCleared() {
@@ -324,3 +316,21 @@ class TdtViewModel(
 
 internal fun List<Channel>.findByName(name: String): Channel? =
     firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+
+/**
+ * Canal contiguo a [current] dentro de [visible]. Si [current] ya no está en [visible]
+ * (al fallar se marca como roto y se oculta), se parte de su posición en la lista completa,
+ * para que cambiar de canal siga funcionando después de un error.
+ */
+internal fun List<Channel>.adjacentTo(current: Channel, visible: List<Channel>, delta: Int): Channel? {
+    val visibleIndex = visible.indexOfFirst { it.url == current.url }
+    if (visibleIndex != -1) return visible[(visibleIndex + delta).mod(visible.size)]
+
+    val origin = indexOfFirst { it.url == current.url }
+    if (origin == -1) return visible.firstOrNull()
+
+    val visibleUrls = visible.mapTo(HashSet()) { it.url }
+    return (1 until size).asSequence()
+        .map { step -> this[(origin + delta * step).mod(size)] }
+        .firstOrNull { it.url in visibleUrls }
+}
