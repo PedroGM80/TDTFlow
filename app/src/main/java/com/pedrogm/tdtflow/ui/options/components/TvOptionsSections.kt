@@ -2,6 +2,7 @@ package com.pedrogm.tdtflow.ui.options.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,9 +48,10 @@ internal fun ThemeSectionTv(
             color = M3Theme.colorScheme.primary,
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_small))
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
         ) {
             AppTheme.entries.forEachIndexed { index, theme ->
                 TvOptionChip(
@@ -124,9 +126,10 @@ internal fun LanguageSectionTv(
             color = M3Theme.colorScheme.primary,
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_small))
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
         ) {
             AppLanguage.entries.forEach { language ->
                 TvOptionChip(
@@ -158,9 +161,10 @@ internal fun BufferSectionTv(
             color = M3Theme.colorScheme.primary,
             modifier = Modifier.padding(bottom = dimensionResource(R.dimen.spacing_small))
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(R.dimen.spacing_small))
         ) {
             AppBuffer.entries.forEach { buffer ->
                 TvOptionChip(

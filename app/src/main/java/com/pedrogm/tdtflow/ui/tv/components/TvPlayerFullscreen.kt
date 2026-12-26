@@ -22,7 +22,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +66,11 @@ internal fun TvPlayerFullscreen(viewModel: TdtViewModel, channelName: String) {
             delay(TimeConstants.TV_OVERLAY_HIDE_DELAY_MS.milliseconds)
             showOsd = false
         }
+    }
+
+    // El canal se ha recuperado: el aviso ya no aplica.
+    LaunchedEffect(uiState.playerState) {
+        if (uiState.playerState == PlayerState.PLAYING) viewModel.onIntent(TdtIntent.DismissError)
     }
 
     Box(
@@ -175,14 +179,9 @@ internal fun TvPlayerFullscreen(viewModel: TdtViewModel, channelName: String) {
             Snackbar(
                 modifier = Modifier
                     .align(Alignment.BottomStart)
-                    .padding(dimensionResource(R.dimen.padding_extra_large)),
-                action = {
-                    TextButton(onClick = { viewModel.onIntent(TdtIntent.DismissError) }) {
-                        Text(stringResource(R.string.close))
-                    }
-                }
+                    .padding(dimensionResource(R.dimen.padding_extra_large))
             ) {
-                Text(uiState.error!!)
+                Text(stringResource(R.string.tv_change_channel_hint, uiState.error.orEmpty()))
             }
         }
     }

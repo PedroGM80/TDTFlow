@@ -8,7 +8,11 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -34,6 +38,11 @@ fun TvScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val isPlaying = uiState.isPlaying && uiState.currentChannel != null && viewModel.player != null
 
+    var lastChannelUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(uiState.currentChannel) {
+        uiState.currentChannel?.let { lastChannelUrl = it.url }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         AnimatedContent(
             targetState = isPlaying,
@@ -56,7 +65,8 @@ fun TvScreen(
                         favoritesViewModel = favoritesViewModel,
                         optionsViewModel = optionsViewModel,
                         onNavigateToFavorites = onNavigateToFavorites,
-                        onExit = onExit
+                        onExit = onExit,
+                        focusUrl = lastChannelUrl
                     )
                 }
             }

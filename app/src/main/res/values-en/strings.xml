@@ -29,6 +29,7 @@
 
     <!-- Broken channels -->
     <string name="channel_not_available">Channel not available</string>
+    <string name="tv_change_channel_hint">%1$s. Press up or down to change channel.</string>
     <string name="show_broken_channels">Show all</string>
     <string name="revalidate_channels">Revalidate channels</string>
 

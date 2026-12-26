@@ -15,7 +15,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -117,7 +116,7 @@ class PlayerController(
             .filterNotNull()
             .flatMapLatest { player?.playerError ?: flowOf(null) }
             .filterNotNull()
-            .distinctUntilChanged()
+            // Sin distinctUntilChanged: dos canales seguidos pueden fallar con el mismo error.
             .collect { errorMsg ->
                 _playerError.value = errorMsg
                 if (player?.isCastActiveFlow?.value != true) {
@@ -132,7 +131,6 @@ class PlayerController(
             .filterNotNull()
             .flatMapLatest { player?.bufferingTimeout ?: flowOf(false) }
             .filter { it }
-            .distinctUntilChanged()
             .collect {
                 Log.d(TAG, "Buffering timeout detected, marking channel as broken")
                 if (player?.isCastActiveFlow?.value != true) {

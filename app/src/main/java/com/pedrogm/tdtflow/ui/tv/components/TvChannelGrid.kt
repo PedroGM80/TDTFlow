@@ -6,9 +6,15 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import com.pedrogm.tdtflow.R
@@ -24,7 +30,9 @@ internal fun TvChannelGrid(
     onChannelClick: (Channel) -> Unit,
     onToggleFavorite: (Channel) -> Unit,
     modifier: Modifier = Modifier,
-    searchQuery: String = ""
+    searchQuery: String = "",
+    /** Canal que recupera el foco al volver del reproductor. */
+    focusUrl: String? = null
 ) {
     val paddingTv = dimensionResource(R.dimen.padding_tv)
     val spacingLarge = dimensionResource(R.dimen.spacing_large)
@@ -41,7 +49,18 @@ internal fun TvChannelGrid(
             )
         }
     } else {
+        val gridState = rememberLazyGridState()
+        val focusRequester = remember { FocusRequester() }
+        LaunchedEffect(Unit) {
+            val index = channels.indexOfFirst { it.url == focusUrl }
+            if (index >= 0) {
+                gridState.scrollToItem(index)
+                withFrameNanos { }
+                runCatching { focusRequester.requestFocus() }
+            }
+        }
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Adaptive(minSize = cardWidth),
             contentPadding = PaddingValues(
                 start = paddingTv,
@@ -59,7 +78,8 @@ internal fun TvChannelGrid(
                     isSelected = channel == currentChannel,
                     isFavorite = channel.url in favoriteIds,
                     onClick = { onChannelClick(channel) },
-                    onLongClick = { onToggleFavorite(channel) }
+                    onLongClick = { onToggleFavorite(channel) },
+                    modifier = if (channel.url == focusUrl) Modifier.focusRequester(focusRequester) else Modifier
                 )
             }
         }

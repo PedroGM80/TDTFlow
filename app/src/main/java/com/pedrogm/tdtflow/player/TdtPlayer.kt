@@ -1,6 +1,7 @@
 package com.pedrogm.tdtflow.player
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.OptIn
 import androidx.core.net.toUri
@@ -210,6 +211,7 @@ class TdtPlayer(
     private val _bufferingTimeout = MutableStateFlow(false)
     val bufferingTimeout: StateFlow<Boolean> = _bufferingTimeout.asStateFlow()
 
+    private val recovery = PlaybackRecovery(clock = SystemClock::elapsedRealtime)
     private var currentStreamUrl: String? = null
     private var currentMediaItem: MediaItem? = null
 
@@ -338,6 +340,12 @@ class TdtPlayer(
             override fun onPlayerError(error: PlaybackException) {
                 if (isCastActive) return
                 Log.e(TAG, "ExoPlayer error: ${error.errorCodeName} (${error.errorCode})", error)
+                if (recovery.shouldRetry(error.errorCode)) {
+                    Log.i(TAG, "Retrying after a transient playback error")
+                    player.seekToDefaultPosition()
+                    player.prepare()
+                    return
+                }
                 cancelBufferingTimeout()
                 _playerError.value = error.localizedMessage ?: appContext.getString(R.string.playback_error)
                 _playerState.value = PlayerState.ERROR
@@ -428,6 +436,7 @@ class TdtPlayer(
         _playerError.value = null
         _bufferingTimeout.value = false
         currentStreamUrl = streamUrl
+        recovery.reset()
 
         val mediaMetadata = MediaMetadata.Builder()
             .setTitle(channelName.ifEmpty { null })

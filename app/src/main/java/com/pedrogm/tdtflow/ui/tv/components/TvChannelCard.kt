@@ -64,7 +64,8 @@ internal fun TvChannelCard(
     isSelected: Boolean,
     isFavorite: Boolean = false,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val radiusLarge = dimensionResource(R.dimen.radius_large)
     val spacingMedium = dimensionResource(R.dimen.spacing_medium)
@@ -89,7 +90,7 @@ internal fun TvChannelCard(
     Surface(
         onClick = onClick,
         onLongClick = onLongClick,
-        modifier = Modifier
+        modifier = modifier
             .onFocusChanged { isFocused = it.isFocused },
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(

@@ -1,5 +1,6 @@
 package com.pedrogm.tdtflow.ui.tv.components
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -38,6 +39,7 @@ import com.pedrogm.tdtflow.ui.options.OptionsMenuIntent
 import com.pedrogm.tdtflow.ui.options.OptionsMenuViewModel
 import com.pedrogm.tdtflow.ui.util.LogoPreloader
 import com.pedrogm.tdtflow.util.AnimationConstants
+import com.pedrogm.tdtflow.util.Constants
 import androidx.compose.material3.MaterialTheme as M3Theme
 
 private enum class TvContentState { Loading, Error, Grid }
@@ -49,7 +51,8 @@ internal fun TvChannelBrowser(
     favoritesViewModel: FavoritesViewModel,
     optionsViewModel: OptionsMenuViewModel,
     onNavigateToFavorites: () -> Unit,
-    onExit: () -> Unit
+    onExit: () -> Unit,
+    focusUrl: String? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val favoritesState by favoritesViewModel.uiState.collectAsStateWithLifecycle()
@@ -60,6 +63,11 @@ internal fun TvChannelBrowser(
         if (uiState.channels.isNotEmpty()) {
             LogoPreloader.preload(context, uiState.channels)
         }
+    }
+
+    BackHandler(enabled = showSearch) {
+        showSearch = false
+        viewModel.onIntent(TdtIntent.Search(Constants.EMPTY_STRING))
     }
 
     // Dimensiones centralizadas para el layout
@@ -131,7 +139,8 @@ internal fun TvChannelBrowser(
                             favoriteIds = favoritesState.favoriteIds,
                             onChannelClick = { viewModel.onIntent(TdtIntent.SelectChannel(it)) },
                             onToggleFavorite = { favoritesViewModel.onIntent(FavoritesIntent.ToggleFavorite(it.url)) },
-                            searchQuery = uiState.searchQuery
+                            searchQuery = uiState.searchQuery,
+                            focusUrl = focusUrl
                         )
                     }
                 }
