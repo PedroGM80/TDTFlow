@@ -1,5 +1,6 @@
 package com.pedrogm.tdtflow
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.OnBackPressedCallback
@@ -83,7 +84,11 @@ class TvActivity : AppCompatActivity() {
     /**
      * Teclas del mando que se atienden antes que las vistas: Compose y PlayerView se quedan
      * con la primera pulsación de Atrás y con arriba/abajo cuando tienen el foco.
+     *
+     * Atrás se delega en OnBackPressedDispatcher; desde Android 16 la tecla ya no llega aquí
+     * y el sistema llama directamente a esos mismos callbacks, así que el aviso no aplica.
      */
+    @SuppressLint("GestureBackNavigation")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.keyCode == KeyEvent.KEYCODE_BACK) {
             if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
