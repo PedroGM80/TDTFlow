@@ -80,34 +80,42 @@ class TvActivity : AppCompatActivity() {
         }
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        val state = viewModel.uiState.value
-        val hasChannel = state.currentChannel != null
-
-        when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP -> if (state.isPlaying) {
-                viewModel.onIntent(TdtIntent.PreviousChannel)
-                return true
+    /**
+     * Teclas del mando que se atienden antes que las vistas: Compose y PlayerView se quedan
+     * con la primera pulsación de Atrás y con arriba/abajo cuando tienen el foco.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                onBackPressedDispatcher.onBackPressed()
             }
-            KeyEvent.KEYCODE_DPAD_DOWN -> if (state.isPlaying) {
-                viewModel.onIntent(TdtIntent.NextChannel)
-                return true
-            }
-            // Dedicated channel buttons on TV remotes (CH+ / CH-).
-            KeyEvent.KEYCODE_CHANNEL_UP -> if (hasChannel) {
-                viewModel.onIntent(TdtIntent.NextChannel)
-                return true
-            }
-            KeyEvent.KEYCODE_CHANNEL_DOWN -> if (hasChannel) {
-                viewModel.onIntent(TdtIntent.PreviousChannel)
-                return true
-            }
-            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
-                optionsViewModel.onIntent(OptionsMenuIntent.Open)
-                return true
-            }
+            return true
         }
-        return super.onKeyDown(keyCode, event)
+        val zapping = zappingIntent(event.keyCode)
+        if (zapping != null && isChannelOnScreen()) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                viewModel.onIntent(zapping)
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    private fun isChannelOnScreen(): Boolean =
+        viewModel.uiState.value.isPlaying && !optionsViewModel.uiState.value.isOpen
+
+    private fun zappingIntent(keyCode: Int): TdtIntent? = when (keyCode) {
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_DOWN -> TdtIntent.PreviousChannel
+        KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_UP -> TdtIntent.NextChannel
+        else -> null
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
+            optionsViewModel.onIntent(OptionsMenuIntent.Open)
+            true
+        }
+        else -> super.onKeyDown(keyCode, event)
     }
 
     override fun onStop() {
