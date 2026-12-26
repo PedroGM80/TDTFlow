@@ -225,21 +225,21 @@ jobs:
     env:
       PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
+      - uses: actions/checkout@v4
+        if: env.PLAY_JSON != ''
       - name: Download AAB
         if: env.PLAY_JSON != ''
         uses: actions/download-artifact@v4
         with:
           name: release-bundle
           path: dist
+      # Script propio: la acción r0adkll no permite evitar que se cancele una revisión en curso.
       - name: Upload to Play internal track
         if: env.PLAY_JSON != ''
-        uses: r0adkll/upload-google-play@v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.pedrogm.tdtflow
-          releaseFiles: dist/*.aab
-          track: internal
-          status: completed
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q google-api-python-client==2.* google-auth==2.*
+          "$RUNNER_TEMP/venv/bin/python" scripts/upload_play.py com.pedrogm.tdtflow internal "$(ls dist/*.aab | head -1)"
 
   # ── 4. Crear Tag semántico en master ────────────────────────────────────
   create-tag:
