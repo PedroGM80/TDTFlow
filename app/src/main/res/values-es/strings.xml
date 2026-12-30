@@ -44,6 +44,7 @@
 
     <!-- Opciones -->
     <string name="options_title">Opciones</string>
+    <string name="options_ad_privacy">Privacidad de los anuncios</string>
     <string name="options_appearance">Apariencia</string>
     <string name="options_theme_system">Sistema</string>
     <string name="options_theme_light">Claro</string>

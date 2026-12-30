@@ -44,6 +44,7 @@
 
     <!-- Options -->
     <string name="options_title">Options</string>
+    <string name="options_ad_privacy">Ad privacy</string>
     <string name="options_appearance">Appearance</string>
     <string name="options_theme_system">System</string>
     <string name="options_theme_light">Light</string>
