@@ -485,6 +485,11 @@ class TdtPlayer(
         activePlayer().pause()
     }
 
+    /** Reanuda lo que estaba sonando (tras un anuncio a pantalla completa). */
+    fun resume() {
+        activePlayer().play()
+    }
+
     fun seekRelative(offsetMs: Long) {
         val active = activePlayer()
         val pos = active.currentPosition
