@@ -53,6 +53,8 @@ internal fun OptionsMenuContent(
             onToggle = onToggleBroken
         )
 
+        AdPrivacySection()
+
         HorizontalDivider(modifier = Modifier.padding(vertical = dimensionResource(R.dimen.spacing_medium)))
 
         ShareSection()
