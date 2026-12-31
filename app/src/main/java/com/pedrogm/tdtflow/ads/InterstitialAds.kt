@@ -11,7 +11,7 @@ import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.pedrogm.tdtflow.BuildConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.LocalDate
+import java.util.TimeZone
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -75,17 +75,22 @@ class InterstitialAds @Inject constructor(
      */
     fun onChannelChanged(activity: Activity, onPause: () -> Unit, onResume: () -> Unit) {
         val current = ad
+        if (current == null) {
+            load()
+            return
+        }
         val now = System.currentTimeMillis()
-        val today = LocalDate.now().toString()
+        // Día local como número (sin java.time: la app funciona desde Android 7).
+        val today = ((now + TimeZone.getDefault().getOffset(now)) / DAY_MS).toString()
         val shownToday = if (prefs.getString(KEY_DAY, "") == today) prefs.getInt(KEY_DAY_COUNT, 0) else 0
-        val show = current != null && InterstitialPolicy.shouldShow(
+        val show = InterstitialPolicy.shouldShow(
             nowMs = now,
             installedAtMs = installedAtMs,
             sessionStartedAtMs = sessionStartedAtMs,
             lastShownAtMs = prefs.getLong(KEY_LAST_SHOWN, 0L),
             shownToday = shownToday,
         )
-        if (!show || current == null) {
+        if (!show) {
             load()
             return
         }
@@ -116,5 +121,6 @@ class InterstitialAds @Inject constructor(
         const val KEY_LAST_SHOWN = "last_shown"
         const val KEY_DAY = "day"
         const val KEY_DAY_COUNT = "day_count"
+        const val DAY_MS = 24L * 60 * 60 * 1000
     }
 }
