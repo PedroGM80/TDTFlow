@@ -47,6 +47,11 @@ class MainActivity : AppCompatActivity() {
 
     @Inject lateinit var telemetry: Telemetry
 
+    @Inject lateinit var interstitialAds: com.pedrogm.tdtflow.ads.InterstitialAds
+
+    /** Cuándo se fue la app a segundo plano: al volver tras un rato cuenta como un uso nuevo. */
+    private var stoppedAtMs = 0L
+
     private val isInPip = mutableStateOf(false)
 
     /** PiP only makes sense for local video: never for radio or while casting. */
@@ -72,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         observeReviewMoments()
         keepScreenOnWhile(viewModel.uiState.map { it.isWatchingVideo })
         adsController.gather(this, lifecycleScope)
+        observeChannelChangesForAds()
         if (savedInstanceState == null) openSharedChannel(intent)
         setContent {
             CompositionLocalProvider(LocalAdsController provides adsController) {
@@ -130,6 +136,49 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Intersticial al cambiar de un canal a otro (pausa natural). Nunca al abrir el primer canal,
+     * en imagen en imagen ni mientras se envía a la tele. Las reglas de frecuencia están en
+     * InterstitialPolicy (días de gracia, minutos de gracia por uso, uno cada 10 min, 4 al día).
+     */
+    private fun observeChannelChangesForAds() {
+        lifecycleScope.launch {
+            adsController.adsReady.collect { ready -> if (ready) interstitialAds.enable() }
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                var previousUrl: String? = null
+                viewModel.uiState
+                    .map { it.currentChannel?.url }
+                    .distinctUntilChanged()
+                    .collect { url ->
+                        val switched = previousUrl != null && url != null && url != previousUrl
+                        previousUrl = url
+                        val casting = viewModel.player?.isCastActiveFlow?.value == true
+                        if (switched && !isInPip.value && !casting) {
+                            interstitialAds.onChannelChanged(
+                                activity = this@MainActivity,
+                                onPause = { viewModel.player?.pause() },
+                                onResume = { viewModel.player?.resume() },
+                            )
+                        }
+                    }
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (stoppedAtMs > 0L && System.currentTimeMillis() - stoppedAtMs > NEW_SESSION_AFTER_MS) {
+            interstitialAds.onSessionStart()
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        stoppedAtMs = System.currentTimeMillis()
+    }
+
     private fun observePipEligibility() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         lifecycleScope.launch {
@@ -172,5 +221,10 @@ class MainActivity : AppCompatActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         isInPip.value = isInPictureInPictureMode
+    }
+
+    private companion object {
+        /** Volver tras más de 30 min fuera cuenta como un uso nuevo de la app. */
+        const val NEW_SESSION_AFTER_MS = 30L * 60 * 1000
     }
 }

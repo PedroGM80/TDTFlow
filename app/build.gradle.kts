@@ -31,6 +31,8 @@ val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
 val admobTestBannerId = "ca-app-pub-3940256099942544/9214589741"
 val admobAppId = "ca-app-pub-5136674103545496~1826993967"
 val admobBannerId = "ca-app-pub-5136674103545496/7892487671"
+val admobTestInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+val admobInterstitialId = "ca-app-pub-5136674103545496/3078051756"
 
 configure<com.android.build.api.dsl.ApplicationExtension> {
     namespace = "com.pedrogm.tdtflow"
@@ -45,6 +47,7 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
 
         manifestPlaceholders["admobAppId"] = admobTestAppId
         buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobTestBannerId\"")
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobTestInterstitialId\"")
     }
 
     signingConfigs {
@@ -61,6 +64,7 @@ configure<com.android.build.api.dsl.ApplicationExtension> {
             signingConfig = signingConfigs.getByName("release")
             manifestPlaceholders["admobAppId"] = admobAppId
             buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
